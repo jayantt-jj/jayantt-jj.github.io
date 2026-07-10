@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAYANT JHANWAR | Institutional Finance Portfolio</title>
+    <!-- Include Three.js Core Engine for 3D Graphic Render -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #050811;       
+            --bg-card: rgba(11, 22, 34, 0.4); 
+            --gold-accent: #d4af37;   
+            --text-pure: #ffffff;
+            --text-muted: #94a3b8;     
+            --border-line: rgba(212, 175, 55, 0.12);
+            --dynamic-glow: rgba(255, 255, 255, 0); 
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif, 'Segoe UI';
+            background-color: var(--bg-deep);
+            color: var(--text-pure);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1; 
+            pointer-events: none;
+        }
+
+        #glow-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            background: var(--dynamic-glow);
+            transition: background 0.1s ease;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(5, 8, 17, 0.45);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        nav .brand {
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: var(--gold-accent);
+            text-transform: uppercase;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        nav ul li a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: color 0.3s ease;
+        }
+
+        nav ul li a:hover {
+            color: var(--gold-accent);
+        }
+
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 4rem;
+            font-weight: 400;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            color: var(--text-pure);
+            text-shadow: 0 0 30px rgba(0,0,0,0.85);
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            color: var(--gold-accent);
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 300;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.8);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        section {
+            padding: 8rem 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 400;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold-accent);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.9);
+        }
+
+        .section-header p {
+            font-family: 'Segoe UI', sans-serif;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 6rem;
+        }
+
+        @media (max-width: 968px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+                gap: 4rem;
+            }
+            header h1 { font-size: 2.5rem; }
+            section { padding: 4rem 2rem; }
+        }
+
+        .experience-block {
+            margin-bottom: 4rem;
+            border-left: 2px solid var(--border-line);
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .experience-block::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background-color: var(--gold-accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--gold-accent);
+        }
+
+        .block-header {
+            margin-bottom: 1rem;
+        }
+
+        .block-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-pure);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .block-institution {
+            font-size: 1rem;
+            color: var(--gold-accent);
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .block-date {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bullet-list {
+            list-style: none;
+        }
+
+        .bullet-list li {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.6);
+        }
+
+        .sticky-sidebar {
+            position: sticky;
+            top: 8rem;
+            height: fit-content;
+        }
+
+        .card-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding: 2.5rem;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .card-panel h3 {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: var(--gold-accent);
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-line);
+            padding-bottom: 0.5rem;
+        }
+
+        .metric-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .tag {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(214, 175, 55, 0.08);
+            border: 1px solid rgba(214, 175, 55, 0.2);
+            padding: 0.4rem 0.8rem;
+            color: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .showcase-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 2.5rem;
+            border-radius: 4px;
+            transition: all 0.4s ease;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .showcase-card:hover {
+            border-color: var(--gold-accent);
+            transform: translateY(-4px);
+        }
+
+        .showcase-title {
+            font-size: 1.3rem;
+            color: var(--text-pure);
+            margin-bottom: 0.75rem;
+        }
+
+        .showcase-desc {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            background-color: rgba(3, 5, 10, 0.9);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-line);
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        footer p {
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        footer .links a {
+            color: var(--gold-accent);
+            text-decoration: none;
+            margin: 0 1.5rem;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        footer .links a:hover {
+            color: var(--text-pure);
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 2.2rem; }
+            nav { padding: 1rem 1.5rem; }
+            nav ul { gap: 1rem; }
+            nav ul li a { font-size: 0.75rem; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div id="glow-overlay"></div>
+
+    <nav>
+        <div class="brand">JAYANT JHANWAR</div>
+        <ul>
+            <li><a href="#experience">Track Record</a></li>
+            <li><a href="#showcase">Deal Showcase</a></li>
+            <li><a href="#credentials">Background</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>JAYANT JHANWAR</h1>
+        <div class="subtitle">Associate Buying Operations</div>
+        <div id="scroll-indicator-text" class="scroll-indicator">scroll down</div>
+    </header>
+
+    <section id="experience">
+        <div class="section-header">
+            <h2>PROFESSIONAL EXPERIENCE</h2>
+            <p>TRACK RECORD & ACTIVE CREDENTIALS</p>
+        </div>
+
+        <div class="grid-container">
+            <div>
+                <div class="experience-block">
+                    <div class="block-header">
+                        <div class="block-institution">Exampler Luxury Group</div>
+                        <div class="block-title">Associate Buying Operations</div>
+                        <div class="block-date">Oct 2025 – Present</div>
+                    </div>
+                    <ul class="bullet-list">
+                        <li>Executed end-to-end operational workflows, vendor relations, and inventory management for high-profile divisions, including Jewelry and Home & Gifts.</li>
+                        <li>Managed the complete Purchase Order (PO) lifecycle, including high-volume creation, maintenance, price/cost modifications, and timely execution. Handled meticulous inventory controls, overseeing item setup, reclassifications, recodes, Return to Vendor (RTV) processes, and cross-store transfers.</li>
+                        <li>Coordinated promotional pricing processes and assisted with online Gift with Purchase (GWP) setups to drive digital sales. Supported dropship operations for leased departments and streamlined the onboarding process for new vendors.</li>
+                        <li>Served as a direct point of contact for premier luxury brands (e.g., Chanel, Hueb), collaborating with buyers and vendors to customize assortments and allocations. Facilitated seamless communication and coordination between US buying offices, external vendors, and retail stores.</li>
+                        <li>Partnered across multiple divisions—including Men’s, Women’s, Kids’, Jewelry, and Home & Gifts—to ensure consistent operational standards. Cross-trained in Inventory Allocation to maximize adaptability and support broader team needs.</li>
+                    </ul>
+                </div>
+
+                <div class="experience-block">
+                    <div class="block-header">
+                        <div class="block-institution">LONDON STOCK EXCHANGE GROUP</div>
+                        <div class="block-title">ASSOCIATE CONTENT ANALYST</div>
+                        <div class="block-date">Jun 2023 – OCT 2025</div>
+                    </div>
+                    <ul class="bullet-list">
+                        <li>Analyse and maintain ESG data across multiple asset classes to support Sustainability Assessment for Global Clients. Ensured the accuracy, integrity, and timely delivery of global financial market data and content across core LSEG platforms.</li>
+                        <li>Extracted, validated, and synthesized complex financial, economic, and market data from public disclosures and internal systems. Maintained and updated critical datasets—including corporate financial statements, company profiles, and ESG metrics—powering flagship LSEG products.</li>
+                        <li>Conducted deep-dive dataset analysis to detect underlying patterns, market trends, and data anomalies. Executed rigorous quality control protocols to guarantee data accuracy, consistency, and strict compliance with global internal standards.</li>
+                        <li>Investigated and resolved high-priority data discrepancies flagged by institutional clients and internal stakeholders to maintain platform trust. Partnered with customer support teams to deliver precise, rapid responses to client data queries.</li>
+                        <li>Collaborated across a global network of data operations, technology, and product development teams to streamline data delivery. Leveraged MS Excel, Tableau, and proprietary LSEG databases to clean, process, and manage large-scale financial content efficiently.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sticky-sidebar">
+                <div class="card-panel">
+                    <h3>Active Credentials</h3>
+                    <div class="block-title" style="font-size:1.1rem; margin-bottom: 0.25rem;">CFA Level I Candidate</div>
+                    <p style="font-family:'Segoe UI'; font-size:0.85rem; color:var(--text-muted);">Possess comprehensive domain expertise across the rigorous CFA curriculum. Highly proficient in quantitative methods, financial statement analysis, asset valuation, and modern portfolio theory. Leveraging this analytical foundation to evaluate market efficiencies, analyze derivatives, and contribute to data-driven, risk-adjusted investment strategies.</p>
+                </div>
+
+                <div class="card-panel">
+                    <h3>Execution Capabilities</h3>
+                    <div class="metric-tags">
+                        <div class="tag">FINANCIAL MODELLING</div>
+                        <div class="tag">ANALYSING ESG PERFORMANCE</div>
+                        <div class="tag">Due Diligence</div>
+                        <div class="tag">TABLEAU</div>
+                        <div class="tag">Excel</div>
+                        <div class="tag">LEADERSHIP</div>
+                        <div class="tag">STAKEHOLDER MANAGEMENT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="showcase" style="border-top: 1px solid var(--border-line); max-width: 100%; background: rgba(6, 12, 22, 0.45);">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem;">
+            <div class="section-header">
+                <h2>Analytical Framework</h2>
+                <p>Data Structures & Modeling Foundations</p>
+            </div>
+
+            <div class="showcase-grid">
+                <div class="showcase-card">
+                    <div class="showcase-title">FINANCIAL MODEL</div>
+                    <p class="showcase-desc">Engineered a dynamic, scenario-driven forecasting model featuring automated switches to analyze cost inflation and revenue trends. Integrated structured schedules to project key financial metrics across variable economic conditions.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="credentials">
+        <div class="section-header">
+            <h2>Institutional Foundations</h2>
+            <p>Academic & Theoretical Backing</p>
+        </div>
+
+        <div style="text-align: center; max-width: 700px; margin: 0 auto;" class="card-panel">
+            <div class="block-institution" style="font-size: 1.3rem;">JAIN COLLEGE (affiliated to BCU)</div>
+            <div class="block-title" style="font-weight: 400; font-size: 1.1rem; margin: 0.5rem 0;">BBA IN FINANCE</div>
+            <div class="block-date" style="margin-bottom: 1.5rem;">Graduation Year: 2023 &nbsp;|&nbsp; Cumulative GPA: 8.9/10.0</div>
+            <p style="font-family: 'Segoe UI', sans-serif; font-size: 0.95rem; color: var(--text-muted);">
+                Built a robust academic foundation in financial principles, market mechanics & corporate valuation.
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        <p>Institutional Contact Protocol</p>
+        <div style="font-family:'Segoe UI'; font-size:0.9rem; color:#cbd5e1; margin-bottom: 2rem;">
+            Mail id: jayantjhanwar150@outlook.com &nbsp;&bull;&nbsp; Contact: +91 9933878143
+        </div>
+        <div class="links">
+            <a href="https://linkedin.com/in/jayantjj" target="_blank">LinkedIn Profile</a>
+            <a href="https://github.com/yourprofile" target="_blank">GitHub Repository</a>
+        </div>
+    </footer>
+
+    <!-- Three.js Environmental & Space Time Engine Build -->
+    <script>
+        let scene, camera, renderer;
+        let mountainMesh, starsParticleSystem;
+        let sunMesh, moonMesh;
+        let birdsArray = [];
+        let directionalLight, ambientLight;
+        
+        let scrollPercent = 0;
+        let targetScrollPercent = 0;
+        let lastTime = 0;
+
+        function init() {
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 42, 90);
+            camera.lookAt(0, 16, -40);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // 1. Generate Procedural 3D Mountains
+            const mWidth = 440;
+            const mDepth = 260;
+            const mSegments = 120;
+
+            const mountainGeo = new THREE.PlaneGeometry(mWidth, mDepth, mSegments, mSegments);
+            mountainGeo.rotateX(-Math.PI / 2);
+
+            const posAttr = mountainGeo.attributes.position;
+            const colors = [];
+
+            const peakColor = new THREE.Color('#ffffff');      
+            const rockColor = new THREE.Color('#3a4754');      
+            const forestColor = new THREE.Color('#163520');    
+            const valleyColor = new THREE.Color('#0d2114');    
+
+            for (let i = 0; i < posAttr.count; i++) {
+                const x = posAttr.getX(i);
+                const z = posAttr.getZ(i);
+
+                let y = Math.sin(x * 0.015) * Math.cos(z * 0.015) * 32; 
+                y += Math.sin(x * 0.05) * Math.sin(z * 0.04) * 14;    
+                y += Math.cos(x * 0.12) * Math.cos(z * 0.1) * 4;     
+
+                const centerPass = Math.abs(x);
+                if (centerPass < 55) {
+                    y *= (centerPass / 55);
+                }
+
+                if (z > 80) {
+                    const edgeFactor = (110 - z) / 30;
+                    y *= Math.max(0, edgeFactor);
+                }
+
+                const finalHeight = y - 6;
+                posAttr.setY(i, finalHeight);
+
+                if (finalHeight > 10) {
+                    colors.push(peakColor.r, peakColor.g, peakColor.b);
+                } else if (finalHeight > 3) {
+                    const blend = (finalHeight - 3) / 7;
+                    const mixed = rockColor.clone().lerp(peakColor, blend);
+                    colors.push(mixed.r, mixed.g, mixed.b);
+                } else if (finalHeight > -4) {
+                    const blend = (finalHeight - (-4)) / 7;
+                    const mixed = forestColor.clone().lerp(rockColor, blend);
+                    colors.push(mixed.r, mixed.g, mixed.b);
+                } else {
+                    const blend = Math.min(1, Math.max(0, (finalHeight + 12) / 8));
+                    const mixed = valleyColor.clone().lerp(forestColor, blend);
+                    colors.push(mixed.r, mixed.g, mixed.b);
+                }
+            }
+
+            mountainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            mountainGeo.computeVertexNormals();
+
+            const mountainMat = new THREE.MeshStandardMaterial({
+                vertexColors: true,
+                roughness: 0.9,
+                metalness: 0.05,
+                flatShading: true,
+                side: THREE.DoubleSide
+            });
+
+            mountainMesh = new THREE.Mesh(mountainGeo, mountainMat);
+            mountainMesh.receiveShadow = true;
+            mountainMesh.castShadow = true;
+            mountainMesh.position.set(0, 0, -35);
+            scene.add(mountainMesh);
+
+            // 2. Completely Round Clean Sun
+            const sunGeo = new THREE.SphereGeometry(5.5, 48, 48);
+            const sunMat = new THREE.MeshBasicMaterial({ color: 0xffaa44 });
+            sunMesh = new THREE.Mesh(sunGeo, sunMat);
+            scene.add(sunMesh);
+
+            // 3. Completely Round Clean Moon
+            const moonGeo = new THREE.SphereGeometry(5.0, 48, 48);
+            const moonMat = new THREE.MeshBasicMaterial({ color: 0xe6eef8 });
+            moonMesh = new THREE.Mesh(moonGeo, moonMat);
+            scene.add(moonMesh);
+
+            // 4. Create Low-Poly Alpine Birds
+            const birdMat = new THREE.MeshStandardMaterial({ color: 0x080f1a, roughness: 0.9, flatShading: true });
+            for(let i=0; i<5; i++) {
+                const bird = new THREE.Group();
+                
+                const bodyGeo = new THREE.BoxGeometry(1.2, 0.4, 0.4);
+                const bodyMesh = new THREE.Mesh(bodyGeo, birdMat);
+                bird.add(bodyMesh);
+
+                const wingLGeo = new THREE.BoxGeometry(0.3, 0.1, 1.8);
+                wingLGeo.translate(0, 0, 0.9);
+                const wingL = new THREE.Mesh(wingLGeo, birdMat);
+                wingL.name = "wingL";
+                bird.add(wingL);
+
+                const wingRGeo = new THREE.BoxGeometry(0.3, 0.1, 1.8);
+                wingRGeo.translate(0, 0, -0.9);
+                const wingR = new THREE.Mesh(wingRGeo, birdMat);
+                wingR.name = "wingR";
+                bird.add(wingR);
+
+                bird.position.set(-60 + Math.random()*120, 25 + Math.random()*15, -10 - Math.random()*40);
+                bird.userData = { speed: 0.08 + Math.random()*0.05, wingSpeed: 8 + Math.random()*4, offset: Math.random()*100 };
+                scene.add(bird);
+                birdsArray.push(bird);
+            }
+
+            // 5. Lights
+            directionalLight = new THREE.DirectionalLight(0xfff5e0, 1.2);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+
+            ambientLight = new THREE.AmbientLight(0x0a1424, 0.45);
+            scene.add(ambientLight);
+
+            // 6. Star Canopy
+            const starGeo = new THREE.BufferGeometry();
+            const starCount = 1400;
+            const starPositions = new Float32Array(starCount * 3);
+
+            for (let i = 0; i < starCount * 3; i += 3) {
+                starPositions[i] = (Math.random() - 0.5) * 600;
+                starPositions[i + 1] = Math.random() * 190 + 30; 
+                starPositions[i + 2] = -120 - Math.random() * 200;
+            }
+
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            const discTexture = new THREE.TextureLoader().load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/sprites/disc.png');
+            const starMat = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.9,
+                map: discTexture,
+                transparent: true,
+                opacity: 0, 
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            starsParticleSystem = new THREE.Points(starGeo, starMat);
+            scene.add(starsParticleSystem);
+
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            window.addEventListener('resize', onWindowResize, false);
+
+            handleScroll();
+            requestAnimationFrame(animate);
+        }
+
+        function handleScroll() {
+            const h = document.documentElement;
+            const b = document.body;
+            const st = 'scrollTop';
+            const sh = 'scrollHeight';
+            
+            const currentPercent = (h[st] || b[st]) / ((h[sh] || b[sh]) - h.clientHeight);
+            targetScrollPercent = isNaN(currentPercent) ? 0 : currentPercent;
+
+            // Handle instantaneous hiding & appearance when returning strictly to top
+            const indicator = document.getElementById('scroll-indicator-text');
+            if (indicator) {
+                if ((h[st] || b[st]) > 5) {
+                    indicator.style.opacity = '0';
+                    indicator.style.transform = 'translateY(15px)';
+                    indicator.style.pointerEvents = 'none';
+                } else {
+                    indicator.style.opacity = '1';
+                    indicator.style.transform = 'translateY(0px)';
+                    indicator.style.pointerEvents = 'auto';
+                }
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function lerpColor(c1, c2, f) {
+            return c1.clone().lerp(c2, f);
+        }
+
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+
+            const delta = (timestamp - lastTime) * 0.001;
+            lastTime = timestamp;
+
+            scrollPercent += (targetScrollPercent - scrollPercent) * 0.06;
+
+            // Camera Setup Trajectory
+            camera.position.z = 90 - (scrollPercent * 60);
+            camera.position.y = 42 - (scrollPercent * 16); 
+            camera.lookAt(0, 16 - (scrollPercent * 4), -40);
+
+            // Animate Birds
+            birdsArray.forEach(bird => {
+                bird.position.x += bird.userData.speed;
+                if(bird.position.x > 180) bird.position.x = -180;
+                
+                const wingL = bird.getObjectByName("wingL");
+                const wingR = bird.getObjectByName("wingR");
+                const flap = Math.sin(timestamp * 0.001 * bird.userData.wingSpeed) * 0.6;
+                if(wingL) wingL.rotation.x = flap;
+                if(wingR) wingR.rotation.x = -flap;
+            });
+
+            // Color Sky Vectors
+            const dawnSky = new THREE.Color('#310b11');    
+            const noonSky = new THREE.Color('#1c335e');    
+            const nightSky = new THREE.Color('#03050c');   
+
+            // Color Celestial Elements
+            const sunOrange = new THREE.Color('#ff7315');
+            const sunYellowishWhite = new THREE.Color('#fff7e6');
+
+            let activeSky = new THREE.Color();
+            let sunX, sunY, moonX, moonY;
+            let starOpacity = 0;
+            let dayGlowIntensity = 0;
+            let nightGlowIntensity = 0;
+
+            // --- SYNCHRONIZED REVERSIBLE ORBITAL TIMELINE ---
+            // The sun tracks across an arc based on scrollPercent (0.0 to 0.8)
+            // The moon follows the exact same path formula but is offset behind it, 
+            // naturally rising from the exact sunrise coordinate as night falls.
+            
+            // 1. Calculate Sun Position
+            const sunFactor = Math.min(1.0, scrollPercent / 0.8);
+            sunX = -150 + (sunFactor * 250);
+            if (scrollPercent <= 0.8) {
+                sunY = -15 + (75 * Math.sin(Math.PI * sunFactor));
+            } else {
+                // Drop sun straight below horizon past daytime threshold
+                const excess = (scrollPercent - 0.8) / 0.2;
+                sunY = -15 - (excess * 50);
+            }
+
+            // 2. Calculate Moon Position (Offset curve that perfectly hits the origin coordinate)
+            if (scrollPercent < 0.6) {
+                // Submerged path: keeping it perfectly tracked way below the eastern horizon point
+                moonX = -150;
+                moonY = -60;
+            } else {
+                // Rises from the exact starting point of the sun (-150) as evening sets in
+                const moonFactor = (scrollPercent - 0.6) / 0.4; // normalizes 0.6->1.0 into 0->1
+                moonX = -150 + (moonFactor * 240);
+                moonY = -15 + (76 * Math.sin(Math.PI * 0.5 * moonFactor));
+            }
+
+            // Sky state updates
+            if (scrollPercent <= 0.7) {
+                const dayFactor = scrollPercent / 0.7;
+                if (dayFactor <= 0.3) {
+                    const subF = dayFactor / 0.3;
+                    activeSky = lerpColor(dawnSky, noonSky, subF);
+                    sunMesh.material.color.copy(lerpColor(sunOrange, sunYellowishWhite, subF));
+                    dayGlowIntensity = subF;
+                    starOpacity = (1.0 - subF) * 0.4;
+                } else if (dayFactor <= 0.7) {
+                    activeSky = noonSky.clone();
+                    sunMesh.material.color.copy(sunYellowishWhite);
+                    dayGlowIntensity = 1.0;
+                    starOpacity = 0;
+                } else {
+                    const subF = (dayFactor - 0.7) / 0.3;
+                    activeSky = lerpColor(noonSky, dawnSky, subF);
+                    sunMesh.material.color.copy(lerpColor(sunYellowishWhite, sunOrange, subF));
+                    dayGlowIntensity = 1.0 - subF;
+                    starOpacity = subF;
+                }
+                directionalLight.intensity = 1.2 * (1.0 - (dayFactor * 0.4));
+                ambientLight.intensity = 0.45;
+                directionalLight.position.set(sunX, sunY + 10, -85);
+            } 
+            else {
+                const nightFactor = (scrollPercent - 0.7) / 0.3;
+                activeSky = lerpColor(dawnSky, nightSky, nightFactor);
+                starOpacity = 1.0; 
+                nightGlowIntensity = nightFactor;
+
+                directionalLight.intensity = 0.28 * nightFactor;
+                ambientLight.intensity = 0.15 + (1.0 - nightFactor) * 0.2;
+                directionalLight.position.set(moonX, moonY + 10, -80);
+            }
+
+            // Bind global translations to engine components
+            sunMesh.position.set(sunX, sunY, -95);
+            moonMesh.position.set(moonX, moonY, -90);
+
+            renderer.setClearColor(activeSky, 1);
+            scene.background = activeSky;
+            starsParticleSystem.material.opacity = starOpacity;
+
+            // Environment lighting canvas filter masks
+            const overlay = document.getElementById('glow-overlay');
+            if (scrollPercent <= 0.7) {
+                overlay.style.background = `rgba(255, 242, 215, ${dayGlowIntensity * 0.14})`; 
+            } else {
+                overlay.style.background = `rgba(215, 230, 255, ${nightGlowIntensity * 0.08})`;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        init();
+    </script>
+</body>
+</html>
